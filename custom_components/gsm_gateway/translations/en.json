@@ -206,7 +206,7 @@
       "step": {
         "user": {
           "title": "New SMS recipient",
-          "description": "Each recipient becomes a notify entity named SMS: <name>; notify.send_message to it sends an SMS to this number.",
+          "description": "Each recipient becomes a notify entity named SMS, then a colon and the recipient's name; notify.send_message to it sends an SMS to this number.",
           "data": {
             "name": "Name",
             "number": "Phone number"
@@ -217,7 +217,7 @@
         },
         "reconfigure": {
           "title": "Edit SMS recipient",
-          "description": "Each recipient becomes a notify entity named SMS: <name>; notify.send_message to it sends an SMS to this number.",
+          "description": "Each recipient becomes a notify entity named SMS, then a colon and the recipient's name; notify.send_message to it sends an SMS to this number.",
           "data": {
             "name": "Name",
             "number": "Phone number"

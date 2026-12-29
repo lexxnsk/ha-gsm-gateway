@@ -206,7 +206,7 @@
       "step": {
         "user": {
           "title": "Nowy odbiorca SMS",
-          "description": "Każdy odbiorca staje się encją powiadomień „SMS: <nazwa>”; notify.send_message wysyła SMS na ten numer.",
+          "description": "Każdy odbiorca staje się encją powiadomień o nazwie „SMS: nazwa odbiorcy”; notify.send_message wysyła SMS na ten numer.",
           "data": {
             "name": "Nazwa",
             "number": "Numer telefonu"
@@ -217,7 +217,7 @@
         },
         "reconfigure": {
           "title": "Edycja odbiorcy SMS",
-          "description": "Każdy odbiorca staje się encją powiadomień „SMS: <nazwa>”; notify.send_message wysyła SMS na ten numer.",
+          "description": "Każdy odbiorca staje się encją powiadomień o nazwie „SMS: nazwa odbiorcy”; notify.send_message wysyła SMS na ten numer.",
           "data": {
             "name": "Nazwa",
             "number": "Numer telefonu"
