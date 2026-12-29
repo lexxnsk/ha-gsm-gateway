@@ -13,7 +13,8 @@ from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.gsm_gateway.api import GatewayError, SseEvent
 from custom_components.gsm_gateway.const import DOMAIN
-from pytest_homeassistant_custom_component.common import async_capture_events
+from homeassistant.core import State
+from pytest_homeassistant_custom_component.common import async_capture_events, mock_restore_cache
 
 SMS = {"type": "incoming_sms", "message": {"sender": "+48000000001", "text": "hi", "received_at": "2026-12-29T10:00:00Z"}}
 
@@ -137,3 +138,15 @@ async def test_no_balance_entities_without_code(hass: HomeAssistant, api: MagicM
     await _settle(hass)
     assert hass.states.get("button.gsm_gateway_check_balance") is None
     assert hass.states.get("sensor.gsm_gateway_sim_balance") is None
+
+
+async def test_balance_is_restored_after_restart(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    mock_restore_cache(hass, [State("sensor.gsm_gateway_sim_balance", "10.0", {"text": "Saldo: 10 zl"})])
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, options={"balance_code": "*124*#"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    state = hass.states.get("sensor.gsm_gateway_sim_balance")
+    assert state.state == "10.0"  # no button press needed
+    assert state.attributes["unit_of_measurement"] == "zl"
+    assert state.attributes["text"] == "Saldo: 10 zl"

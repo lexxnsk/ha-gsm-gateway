@@ -17,6 +17,7 @@ from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCatego
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import GsmConfigEntry
 from .const import CONF_BALANCE_CODE, SIGNAL_BALANCE
@@ -217,8 +218,8 @@ class GsmSensor(GsmEntity, SensorEntity):
         return fn(self.coordinator.data) if fn else None
 
 
-class BalanceSensor(GsmEntity, SensorEntity):
-    """The operator's last answer to the balance code (text; empty until the button is pressed)."""
+class BalanceSensor(GsmEntity, SensorEntity, RestoreEntity):
+    """The operator's last answer to the balance code (text; kept over restarts, empty until the first press)."""
 
     def __init__(self, entry: GsmConfigEntry) -> None:
         super().__init__(entry.runtime_data.coordinator, entry.entry_id, "balance")
@@ -250,6 +251,10 @@ class BalanceSensor(GsmEntity, SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
+        # The answer lives in memory only; the sensor's own last state keeps the text across restarts.
+        if self._entry.runtime_data.balance is None and (last := await self.async_get_last_state()):
+            if text := last.attributes.get("text"):
+                self._entry.runtime_data.balance = {"text": text}
 
         @callback
         def _changed() -> None:
