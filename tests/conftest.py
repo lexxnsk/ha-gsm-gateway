@@ -16,7 +16,9 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 URL = "http://gw.test:8000"
 
 MODEM: dict[str, Any] = {
-    "manufacturer": "huawei",
+    "manufacturer": None,
+    "hardware_version": "CH2E303SM",
+    "serial_number": "SN0000000001",
     "model": "E171",
     "firmware": "21.157.00.01.143",
     "sim_ready": True,

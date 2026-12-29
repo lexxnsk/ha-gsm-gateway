@@ -24,11 +24,16 @@ class GsmEntity(CoordinatorEntity[GsmCoordinator]):
     def device_info(self) -> DeviceInfo:
         modem = (self.coordinator.data or {}).get("modem", {})
         manufacturer = modem.get("manufacturer")
+        if not manufacturer and (modem.get("hardware_version") or modem.get("firmware_detail")):
+            manufacturer = "Huawei"  # only Huawei modems answer ^HWVER / ^FHVER; some (E171) skip AT+CGMI
         return DeviceInfo(
             identifiers={(DOMAIN, self._entry_id)},
             name="GSM modem",
             manufacturer=manufacturer.title() if manufacturer else None,
             model=modem.get("model"),
+            model_id=modem.get("model"),
+            hw_version=modem.get("hardware_version"),
             sw_version=modem.get("firmware"),
+            serial_number=modem.get("serial_number"),  # only an admin token gets it
             configuration_url=self.coordinator.api.base_url,
         )

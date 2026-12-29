@@ -42,6 +42,17 @@ async def test_entities(hass: HomeAssistant, api: MagicMock, entry) -> None:
     assert er.async_get(hass).async_get("sensor.gsm_modem_imei").disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
+async def test_device_info(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert (device.manufacturer, device.model, device.model_id) == ("Huawei", "E171", "E171")
+    assert (device.hw_version, device.sw_version, device.serial_number) == ("CH2E303SM", "21.157.00.01.143", "SN0000000001")
+
+
 async def test_incoming_sms_and_cursor(hass: HomeAssistant, api: MagicMock, entry, hass_storage) -> None:
     fired = async_capture_events(hass, "gsm_gateway_incoming_sms")
     entry.add_to_hass(hass)
