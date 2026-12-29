@@ -1,0 +1,199 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz bramkę GSM",
+        "description": "Adres REST API bramki oraz token z uprawnieniami status, read, send i ussd.",
+        "data": {
+          "url": "Adres bramki",
+          "token": "Token API"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token został odrzucony",
+        "data": {
+          "token": "Token API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z bramką pod tym adresem",
+      "invalid_auth": "Token jest błędny lub brakuje mu uprawnienia (status, read, send, ussd)",
+      "unknown": "Nieoczekiwana odpowiedź bramki"
+    },
+    "abort": {
+      "already_configured": "Ta bramka jest już skonfigurowana",
+      "reauth_successful": "Nowy token został zapisany"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "signal": {
+        "name": "Siła sygnału"
+      },
+      "operator": {
+        "name": "Operator"
+      },
+      "network_mode": {
+        "name": "Typ sieci"
+      },
+      "registration": {
+        "name": "Rejestracja"
+      },
+      "gateway_state": {
+        "name": "Stan bramki",
+        "state": {
+          "starting": "Uruchamianie",
+          "ready": "Gotowa",
+          "offline": "Brak łączności",
+          "recovering": "Odzyskiwanie",
+          "manual_intervention_required": "Wymaga interwencji"
+        }
+      },
+      "sms_stored": {
+        "name": "SMS-y w pamięci"
+      },
+      "balance": {
+        "name": "Saldo karty SIM"
+      },
+      "spn": {
+        "name": "Nazwa operatora na karcie SIM"
+      },
+      "smsc": {
+        "name": "Centrum SMS"
+      },
+      "hardware_version": {
+        "name": "Wersja sprzętowa"
+      },
+      "firmware_detail": {
+        "name": "Szczegóły firmware"
+      },
+      "imei": {
+        "name": "IMEI"
+      },
+      "iccid": {
+        "name": "ICCID"
+      },
+      "serial_number": {
+        "name": "Numer seryjny"
+      }
+    },
+    "binary_sensor": {
+      "modem_ready": {
+        "name": "Stan modemu",
+        "state": {
+          "on": "Gotowy",
+          "off": "Niegotowy"
+        }
+      },
+      "sim_ready": {
+        "name": "Karta SIM gotowa"
+      },
+      "roaming": {
+        "name": "Roaming"
+      },
+      "event_stream": {
+        "name": "Połączenie z bramką"
+      },
+      "data_attached": {
+        "name": "Transmisja danych"
+      }
+    },
+    "event": {
+      "incoming_sms": {
+        "name": "Przychodzący SMS",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Odebrano"
+            }
+          }
+        }
+      },
+      "incoming_call": {
+        "name": "Połączenie przychodzące",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Odebrano"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "check_balance": {
+        "name": "Sprawdź saldo"
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "Wyślij SMS",
+      "description": "Wysyła wiadomość tekstową i zwraca wynik (sent lub failed).",
+      "fields": {
+        "recipient": {
+          "name": "Odbiorca",
+          "description": "Numer telefonu w formacie międzynarodowym."
+        },
+        "message": {
+          "name": "Wiadomość",
+          "description": "Treść SMS-a."
+        },
+        "config_entry_id": {
+          "name": "Bramka",
+          "description": "Potrzebne tylko, gdy skonfigurowano kilka bramek."
+        }
+      }
+    },
+    "send_ussd": {
+      "name": "Wyślij kod USSD",
+      "description": "Wysyła kod USSD i zwraca tekst odpowiedzi sieci. Kod może kosztować.",
+      "fields": {
+        "code": {
+          "name": "Kod",
+          "description": "Na przykład *100#."
+        },
+        "config_entry_id": {
+          "name": "Bramka",
+          "description": "Potrzebne tylko, gdy skonfigurowano kilka bramek."
+        }
+      }
+    },
+    "ussd_reply": {
+      "name": "Odpowiedz w sesji USSD",
+      "description": "Odpowiada na menu USSD, które czeka na odpowiedź.",
+      "fields": {
+        "text": {
+          "name": "Odpowiedź",
+          "description": "Na przykład numer pozycji menu."
+        },
+        "config_entry_id": {
+          "name": "Bramka",
+          "description": "Potrzebne tylko, gdy skonfigurowano kilka bramek."
+        }
+      }
+    },
+    "ussd_cancel": {
+      "name": "Zamknij sesję USSD",
+      "description": "Kończy otwartą sesję USSD.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Bramka",
+          "description": "Potrzebne tylko, gdy skonfigurowano kilka bramek."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Saldo",
+        "description": "Kod USSD, którym operator podaje saldo karty SIM, na przykład *124*#. Zostaw puste, aby wyłączyć encje salda. Kod może kosztować.",
+        "data": {
+          "balance_code": "Kod USSD salda"
+        }
+      }
+    }
+  }
+}

@@ -28,7 +28,7 @@ class GsmEntity(CoordinatorEntity[GsmCoordinator]):
             manufacturer = "Huawei"  # only Huawei modems answer ^HWVER / ^FHVER; some (E171) skip AT+CGMI
         return DeviceInfo(
             identifiers={(DOMAIN, self._entry_id)},
-            name="GSM modem",
+            name="GSM Gateway",
             manufacturer=manufacturer.title() if manufacturer else None,
             model=modem.get("model"),
             model_id=modem.get("model"),

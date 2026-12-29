@@ -28,18 +28,20 @@ async def test_entities(hass: HomeAssistant, api: MagicMock, entry) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await _settle(hass)
-    assert hass.states.get("sensor.gsm_modem_signal_strength").state == "-77"
-    assert hass.states.get("sensor.gsm_modem_operator").state == "Orange"
-    assert hass.states.get("sensor.gsm_modem_network_type").state == "EDGE"
-    assert hass.states.get("sensor.gsm_modem_gateway_state").state == "ready"
-    assert hass.states.get("sensor.gsm_modem_sms_in_storage").attributes["capacity"] == 25
-    assert hass.states.get("binary_sensor.gsm_modem_modem_ready").state == "on"
-    assert hass.states.get("binary_sensor.gsm_modem_event_stream").state == "on"
-    assert hass.states.get("sensor.gsm_modem_sim_operator_name").state == "Orange"
-    assert hass.states.get("binary_sensor.gsm_modem_packet_data").state == "on"
-    # IMEI, ICCID and serial are created disabled: nothing exposes them until the user enables them
-    assert hass.states.get("sensor.gsm_modem_imei") is None
-    assert er.async_get(hass).async_get("sensor.gsm_modem_imei").disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert hass.states.get("sensor.gsm_gateway_signal_strength").state == "-77"
+    assert hass.states.get("sensor.gsm_gateway_operator").state == "Orange"
+    assert hass.states.get("sensor.gsm_gateway_network_type").state == "EDGE"
+    assert hass.states.get("sensor.gsm_gateway_gateway_state").state == "ready"
+    assert hass.states.get("sensor.gsm_gateway_sms_in_storage").attributes["capacity"] == 25
+    assert hass.states.get("binary_sensor.gsm_gateway_modem_state").state == "on"
+    assert hass.states.get("binary_sensor.gsm_gateway_gateway_connection").state == "on"
+    assert hass.states.get("sensor.gsm_gateway_sim_operator_name").state == "Orange"
+    assert hass.states.get("binary_sensor.gsm_gateway_packet_data").state == "on"
+    # the gateway gave IMEI and hardware version (an admin token), so those are enabled; no ICCID was given, so it is off
+    assert hass.states.get("sensor.gsm_gateway_imei").state == "123456789012347"
+    assert hass.states.get("sensor.gsm_gateway_hardware_version").state == "CH2E303SM"
+    assert hass.states.get("sensor.gsm_gateway_iccid") is None
+    assert er.async_get(hass).async_get("sensor.gsm_gateway_iccid").disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
 async def test_device_info(hass: HomeAssistant, api: MagicMock, entry) -> None:
@@ -63,7 +65,7 @@ async def test_incoming_sms_and_cursor(hass: HomeAssistant, api: MagicMock, entr
     await _settle(hass)
     assert fired[0].data["message"]["text"] == "hi"
     assert fired[0].data["event_id"] == 8
-    state = hass.states.get("event.gsm_modem_incoming_sms")
+    state = hass.states.get("event.gsm_gateway_incoming_sms")
     assert state.attributes["sender"] == "+48000000001"
     await hass.config_entries.async_unload(entry.entry_id)
     assert hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"] == {"cursor": 8}
@@ -85,8 +87,8 @@ async def test_health_changed_refreshes(hass: HomeAssistant, api: MagicMock, ent
     api.health.return_value = {"health": {"state": "offline", "detail": "unplugged"}, "modem": {}}
     api.push(SseEvent(9, "health_changed", {"type": "health_changed", "health": {"state": "offline"}}))
     await _settle(hass)
-    assert hass.states.get("sensor.gsm_modem_gateway_state").state == "offline"
-    assert hass.states.get("binary_sensor.gsm_modem_modem_ready").state == "off"
+    assert hass.states.get("sensor.gsm_gateway_gateway_state").state == "offline"
+    assert hass.states.get("binary_sensor.gsm_gateway_modem_state").state == "off"
 
 
 async def test_services(hass: HomeAssistant, api: MagicMock, entry) -> None:
@@ -118,17 +120,20 @@ async def test_balance_button_and_sensor(hass: HomeAssistant, api: MagicMock, en
     hass.config_entries.async_update_entry(entry, options={"balance_code": "*124*#"})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await _settle(hass)
-    button = "button.gsm_modem_check_balance"
-    sensor = "sensor.gsm_modem_sim_balance"
+    button = "button.gsm_gateway_check_balance"
+    sensor = "sensor.gsm_gateway_sim_balance"
     assert hass.states.get(sensor).state == "unknown"
     await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
     api.ussd.assert_awaited_once_with("*124*#")
-    assert hass.states.get(sensor).state == "Saldo: 10 zl"
+    state = hass.states.get(sensor)
+    assert state.state == "10.0"
+    assert state.attributes["unit_of_measurement"] == "zl"
+    assert state.attributes["text"] == "Saldo: 10 zl"  # the whole answer stays in the attribute
 
 
 async def test_no_balance_entities_without_code(hass: HomeAssistant, api: MagicMock, entry) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await _settle(hass)
-    assert hass.states.get("button.gsm_modem_check_balance") is None
-    assert hass.states.get("sensor.gsm_modem_sim_balance") is None
+    assert hass.states.get("button.gsm_gateway_check_balance") is None
+    assert hass.states.get("sensor.gsm_gateway_sim_balance") is None

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,6 +21,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import GsmConfigEntry
 from .const import CONF_BALANCE_CODE, SIGNAL_BALANCE
 from .entity import GsmEntity
+
+# "11.00 zl", "11,50 PLN", "5 USD", "120 руб", "7.5€": the first amount followed by a currency
+AMOUNT_RE = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*(zl|zł|pln|eur|usd|gbp|uah|rub|руб\.?|₽|€|\$|£)", re.IGNORECASE)
 
 HEALTH_STATES = ["starting", "ready", "offline", "recovering", "manual_intervention_required"]
 
@@ -74,7 +78,7 @@ SENSORS: tuple[GsmSensorDescription, ...] = (
         entity_registry_enabled_default=False,
         value_fn=lambda d: d["modem"].get("firmware_detail"),
     ),
-    # IMEI, ICCID and serial number: only an admin token gets them from the gateway; off until you enable them.
+    # IMEI, ICCID and serial number: only an admin token gets them from the gateway; without a value they stay disabled.
     GsmSensorDescription(
         key="imei",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -130,6 +134,14 @@ class GsmSensor(GsmEntity, SensorEntity):
         self.entity_description = description
 
     @property
+    def entity_registry_enabled_default(self) -> bool:
+        """Off only when the gateway gave no value at creation (for example IMEI to a token without `admin`)."""
+        return (
+            self.entity_description.entity_registry_enabled_default
+            or self.entity_description.value_fn(self.coordinator.data) is not None
+        )
+
+    @property
     def native_value(self) -> Any:  # noqa: ANN401
         value = self.entity_description.value_fn(self.coordinator.data)
         if self.entity_description.options and value not in self.entity_description.options:
@@ -149,10 +161,24 @@ class BalanceSensor(GsmEntity, SensorEntity):
         super().__init__(entry.runtime_data.coordinator, entry.entry_id, "balance")
         self._entry = entry
 
-    @property
-    def native_value(self) -> str | None:
+    def _amount(self) -> tuple[float, str] | None:
         answer = self._entry.runtime_data.balance
-        return (answer["text"] or "")[:255] if answer else None
+        match = AMOUNT_RE.search((answer or {}).get("text") or "")
+        return (float(match.group(1).replace(",", ".")), match.group(2)) if match else None
+
+    @property
+    def native_value(self) -> float | str | None:
+        """The first amount in the answer; the whole answer (cut to 255 characters) when it has none."""
+        answer = self._entry.runtime_data.balance
+        if not answer:
+            return None
+        amount = self._amount()
+        return amount[0] if amount else (answer["text"] or "")[:255]
+
+    @property
+    def native_unit_of_measurement(self) -> str | None:
+        amount = self._amount()
+        return amount[1] if amount else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:

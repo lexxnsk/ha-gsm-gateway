@@ -31,7 +31,6 @@ class GsmBinaryDescription(BinarySensorEntityDescription):
 BINARY_SENSORS: tuple[GsmBinaryDescription, ...] = (
     GsmBinaryDescription(
         key="modem_ready",
-        device_class=BinarySensorDeviceClass.CONNECTIVITY,
         value_fn=lambda d: d["health"].get("state") == "ready",
     ),
     GsmBinaryDescription(

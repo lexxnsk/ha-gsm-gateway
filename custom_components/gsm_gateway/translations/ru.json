@@ -80,7 +80,11 @@
     },
     "binary_sensor": {
       "modem_ready": {
-        "name": "Модем готов"
+        "name": "Состояние модема",
+        "state": {
+          "on": "Готов",
+          "off": "Не готов"
+        }
       },
       "sim_ready": {
         "name": "SIM готова"
@@ -89,7 +93,7 @@
         "name": "Роуминг"
       },
       "event_stream": {
-        "name": "Поток событий"
+        "name": "Связь со шлюзом"
       },
       "data_attached": {
         "name": "Пакетные данные"

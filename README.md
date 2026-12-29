@@ -3,17 +3,19 @@
 Home Assistant integration for [gsm-telegram-gateway](https://github.com/lexxnsk/gsm-telegram-gateway): SMS, calls and
 USSD through a USB modem. It talks to the gateway's REST API only, so it needs no webhooks and no YAML.
 
+Languages: English, Russian, Polish.
+
 ## What you get
 
-One device, **GSM modem**, with:
+One device, **GSM Gateway**, with:
 
 | Entity | What it shows |
 |--------|---------------|
 | Signal strength, Operator, Network type, Registration | live modem and network state (refreshed every 5 minutes and on every health change) |
-| Gateway state, Modem ready, SIM ready, Roaming, SMS in storage | health of the gateway, the SIM and its message storage |
-| SIM operator name, Packet data (on), SMS centre, Hardware version, Firmware details, IMEI, ICCID, Serial number | diagnostics. The last six are off until you enable them; IMEI, ICCID and serial number need a token with the `admin` right |
-| Event stream | on while the permanent connection to the gateway is open |
-| SIM balance, Check balance (optional) | set a balance USSD code (for example `*124*#`) in the integration's **Configure** dialog; pressing the button asks the operator, the answer shows in the sensor. Off by default, a code can cost money |
+| Gateway state, Modem state (Ready / Not ready), SIM ready, Roaming, SMS in storage | health of the gateway, the SIM and its message storage |
+| SIM operator name, Packet data (on), SMS centre, Hardware version, Firmware details, IMEI, ICCID, Serial number | diagnostics. They are on when the gateway reports the value; IMEI, ICCID and serial number need a token with the `admin` right and stay off without it |
+| Gateway connection | on while Home Assistant holds its permanent connection to the gateway (network reachable, token accepted); incoming SMS and calls arrive over it |
+| SIM balance, Check balance (optional) | set a balance USSD code (for example `*124*#`) in the integration's **Configure** dialog; pressing the button asks the operator; the sensor shows the first amount in the answer (for example `11.00 zl`), the whole text is in its `text` attribute. Off by default, a code can cost money |
 | Incoming SMS, Incoming call (event entities) | fire for every SMS or call; attributes `sender`, `text`, `received_at` / `number`, `rejected` |
 
 The same events are also fired on the bus as `gsm_gateway_incoming_sms`, `gsm_gateway_incoming_call`,

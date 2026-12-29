@@ -80,7 +80,11 @@
     },
     "binary_sensor": {
       "modem_ready": {
-        "name": "Modem ready"
+        "name": "Modem state",
+        "state": {
+          "on": "Ready",
+          "off": "Not ready"
+        }
       },
       "sim_ready": {
         "name": "SIM ready"
@@ -89,7 +93,7 @@
         "name": "Roaming"
       },
       "event_stream": {
-        "name": "Event stream"
+        "name": "Gateway connection"
       },
       "data_attached": {
         "name": "Packet data"
