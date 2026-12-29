@@ -31,7 +31,7 @@ class IncomingEvent(GsmEntity, EventEntity):
     def __init__(self, coordinator, entry_id: str, kind: str) -> None:  # noqa: ANN001
         super().__init__(coordinator, entry_id, kind)
         self._kind = kind
-        self._attr_event_types = [kind]
+        self._attr_event_types = ["received"]
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -53,7 +53,7 @@ class IncomingEvent(GsmEntity, EventEntity):
                     "rejected": data.get("rejected"),
                     "received_at": data.get("received_at"),
                 }
-            self._trigger_event(event_type, details)
+            self._trigger_event("received", details)
             self.async_write_ha_state()
 
         self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_EVENT.format(self._entry_id), _on_event))

@@ -53,3 +53,15 @@ async def test_reauth_updates_token(hass: HomeAssistant, api: MagicMock, entry) 
     assert entry.data[CONF_TOKEN] == "new"
     await hass.async_block_till_done()
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_options_flow_saves_balance_code(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"balance_code": " *124*# "})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options == {"balance_code": "*124*#"}
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)

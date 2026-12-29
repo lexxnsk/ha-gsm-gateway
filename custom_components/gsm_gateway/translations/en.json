@@ -4,11 +4,16 @@
       "user": {
         "title": "Connect the GSM gateway",
         "description": "Address of the gateway's REST API and a token with the rights status, read, send and ussd.",
-        "data": { "url": "Gateway address", "token": "API token" }
+        "data": {
+          "url": "Gateway address",
+          "token": "API token"
+        }
       },
       "reauth_confirm": {
         "title": "The token was rejected",
-        "data": { "token": "API token" }
+        "data": {
+          "token": "API token"
+        }
       }
     },
     "error": {
@@ -23,10 +28,18 @@
   },
   "entity": {
     "sensor": {
-      "signal": { "name": "Signal strength" },
-      "operator": { "name": "Operator" },
-      "network_mode": { "name": "Network type" },
-      "registration": { "name": "Registration" },
+      "signal": {
+        "name": "Signal strength"
+      },
+      "operator": {
+        "name": "Operator"
+      },
+      "network_mode": {
+        "name": "Network type"
+      },
+      "registration": {
+        "name": "Registration"
+      },
       "gateway_state": {
         "name": "Gateway state",
         "state": {
@@ -37,17 +50,53 @@
           "manual_intervention_required": "Needs attention"
         }
       },
-      "sms_stored": { "name": "SMS in storage" }
+      "sms_stored": {
+        "name": "SMS in storage"
+      },
+      "balance": {
+        "name": "SIM balance"
+      }
     },
     "binary_sensor": {
-      "modem_ready": { "name": "Modem ready" },
-      "sim_ready": { "name": "SIM ready" },
-      "roaming": { "name": "Roaming" },
-      "event_stream": { "name": "Event stream" }
+      "modem_ready": {
+        "name": "Modem ready"
+      },
+      "sim_ready": {
+        "name": "SIM ready"
+      },
+      "roaming": {
+        "name": "Roaming"
+      },
+      "event_stream": {
+        "name": "Event stream"
+      }
     },
     "event": {
-      "incoming_sms": { "name": "Incoming SMS", "state_attributes": { "event_type": { "state": { "incoming_sms": "Incoming SMS" } } } },
-      "incoming_call": { "name": "Incoming call", "state_attributes": { "event_type": { "state": { "incoming_call": "Incoming call" } } } }
+      "incoming_sms": {
+        "name": "Incoming SMS",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Received"
+            }
+          }
+        }
+      },
+      "incoming_call": {
+        "name": "Incoming call",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Received"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "check_balance": {
+        "name": "Check balance"
+      }
     }
   },
   "services": {
@@ -55,32 +104,67 @@
       "name": "Send SMS",
       "description": "Sends a text message and answers with the result (sent or failed).",
       "fields": {
-        "recipient": { "name": "Recipient", "description": "Phone number in international form." },
-        "message": { "name": "Message", "description": "Text of the SMS." },
-        "config_entry_id": { "name": "Gateway", "description": "Only needed when several gateways are set up." }
+        "recipient": {
+          "name": "Recipient",
+          "description": "Phone number in international form."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text of the SMS."
+        },
+        "config_entry_id": {
+          "name": "Gateway",
+          "description": "Only needed when several gateways are set up."
+        }
       }
     },
     "send_ussd": {
       "name": "Send USSD code",
       "description": "Sends a USSD code and answers with the network's text. A code can cost money.",
       "fields": {
-        "code": { "name": "Code", "description": "For example *100#." },
-        "config_entry_id": { "name": "Gateway", "description": "Only needed when several gateways are set up." }
+        "code": {
+          "name": "Code",
+          "description": "For example *100#."
+        },
+        "config_entry_id": {
+          "name": "Gateway",
+          "description": "Only needed when several gateways are set up."
+        }
       }
     },
     "ussd_reply": {
       "name": "Reply in USSD session",
       "description": "Answers a USSD menu that is waiting for a reply.",
       "fields": {
-        "text": { "name": "Reply", "description": "For example the number of a menu item." },
-        "config_entry_id": { "name": "Gateway", "description": "Only needed when several gateways are set up." }
+        "text": {
+          "name": "Reply",
+          "description": "For example the number of a menu item."
+        },
+        "config_entry_id": {
+          "name": "Gateway",
+          "description": "Only needed when several gateways are set up."
+        }
       }
     },
     "ussd_cancel": {
       "name": "Close USSD session",
       "description": "Ends the open USSD session.",
       "fields": {
-        "config_entry_id": { "name": "Gateway", "description": "Only needed when several gateways are set up." }
+        "config_entry_id": {
+          "name": "Gateway",
+          "description": "Only needed when several gateways are set up."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Balance",
+        "description": "USSD code that asks the operator for the SIM balance, for example *124*#. Leave empty to turn the balance entities off. A code can cost money.",
+        "data": {
+          "balance_code": "Balance USSD code"
+        }
       }
     }
   }

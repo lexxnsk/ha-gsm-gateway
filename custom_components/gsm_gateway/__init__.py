@@ -16,7 +16,7 @@ from .coordinator import GsmCoordinator
 from .events import EventListener
 from .services import async_setup_services
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.EVENT]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.EVENT]
 
 
 @dataclass
@@ -26,6 +26,7 @@ class GsmData:
     api: GatewayApi
     coordinator: GsmCoordinator
     listener: EventListener
+    balance: dict[str, str | None] | None = None  # last answer to the balance USSD code
 
 
 type GsmConfigEntry = ConfigEntry[GsmData]

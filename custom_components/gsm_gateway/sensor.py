@@ -13,10 +13,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import GsmConfigEntry
+from .const import CONF_BALANCE_CODE, SIGNAL_BALANCE
 from .entity import GsmEntity
 
 HEALTH_STATES = ["starting", "ready", "offline", "recovering", "manual_intervention_required"]
@@ -70,7 +72,10 @@ SENSORS: tuple[GsmSensorDescription, ...] = (
 async def async_setup_entry(hass: HomeAssistant, entry: GsmConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     """Add the sensors."""
     coordinator = entry.runtime_data.coordinator
-    async_add_entities(GsmSensor(coordinator, entry.entry_id, description) for description in SENSORS)
+    entities: list[SensorEntity] = [GsmSensor(coordinator, entry.entry_id, description) for description in SENSORS]
+    if entry.options.get(CONF_BALANCE_CODE):
+        entities.append(BalanceSensor(entry))
+    async_add_entities(entities)
 
 
 class GsmSensor(GsmEntity, SensorEntity):
@@ -93,3 +98,30 @@ class GsmSensor(GsmEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         fn = self.entity_description.attrs_fn
         return fn(self.coordinator.data) if fn else None
+
+
+class BalanceSensor(GsmEntity, SensorEntity):
+    """The operator's last answer to the balance code (text; empty until the button is pressed)."""
+
+    def __init__(self, entry: GsmConfigEntry) -> None:
+        super().__init__(entry.runtime_data.coordinator, entry.entry_id, "balance")
+        self._entry = entry
+
+    @property
+    def native_value(self) -> str | None:
+        answer = self._entry.runtime_data.balance
+        return (answer["text"] or "")[:255] if answer else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        answer = self._entry.runtime_data.balance
+        return {"text": answer["text"]} if answer else None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+
+        @callback
+        def _changed() -> None:
+            self.async_write_ha_state()
+
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_BALANCE.format(self._entry.entry_id), _changed))

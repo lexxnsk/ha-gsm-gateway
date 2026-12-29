@@ -4,11 +4,16 @@
       "user": {
         "title": "Подключение GSM-шлюза",
         "description": "Адрес REST API шлюза и токен с правами status, read, send и ussd.",
-        "data": { "url": "Адрес шлюза", "token": "Токен API" }
+        "data": {
+          "url": "Адрес шлюза",
+          "token": "Токен API"
+        }
       },
       "reauth_confirm": {
         "title": "Токен отклонён",
-        "data": { "token": "Токен API" }
+        "data": {
+          "token": "Токен API"
+        }
       }
     },
     "error": {
@@ -23,10 +28,18 @@
   },
   "entity": {
     "sensor": {
-      "signal": { "name": "Уровень сигнала" },
-      "operator": { "name": "Оператор" },
-      "network_mode": { "name": "Тип сети" },
-      "registration": { "name": "Регистрация" },
+      "signal": {
+        "name": "Уровень сигнала"
+      },
+      "operator": {
+        "name": "Оператор"
+      },
+      "network_mode": {
+        "name": "Тип сети"
+      },
+      "registration": {
+        "name": "Регистрация"
+      },
       "gateway_state": {
         "name": "Состояние шлюза",
         "state": {
@@ -37,17 +50,53 @@
           "manual_intervention_required": "Нужно вмешательство"
         }
       },
-      "sms_stored": { "name": "SMS в памяти" }
+      "sms_stored": {
+        "name": "SMS в памяти"
+      },
+      "balance": {
+        "name": "Баланс SIM"
+      }
     },
     "binary_sensor": {
-      "modem_ready": { "name": "Модем готов" },
-      "sim_ready": { "name": "SIM готова" },
-      "roaming": { "name": "Роуминг" },
-      "event_stream": { "name": "Поток событий" }
+      "modem_ready": {
+        "name": "Модем готов"
+      },
+      "sim_ready": {
+        "name": "SIM готова"
+      },
+      "roaming": {
+        "name": "Роуминг"
+      },
+      "event_stream": {
+        "name": "Поток событий"
+      }
     },
     "event": {
-      "incoming_sms": { "name": "Входящее SMS", "state_attributes": { "event_type": { "state": { "incoming_sms": "Входящее SMS" } } } },
-      "incoming_call": { "name": "Входящий звонок", "state_attributes": { "event_type": { "state": { "incoming_call": "Входящий звонок" } } } }
+      "incoming_sms": {
+        "name": "Входящее SMS",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Получено"
+            }
+          }
+        }
+      },
+      "incoming_call": {
+        "name": "Входящий звонок",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "received": "Получено"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "check_balance": {
+        "name": "Проверить баланс"
+      }
     }
   },
   "services": {
@@ -55,32 +104,67 @@
       "name": "Отправить SMS",
       "description": "Отправляет SMS и возвращает результат (sent или failed).",
       "fields": {
-        "recipient": { "name": "Получатель", "description": "Номер в международном формате." },
-        "message": { "name": "Сообщение", "description": "Текст SMS." },
-        "config_entry_id": { "name": "Шлюз", "description": "Нужно, только если настроено несколько шлюзов." }
+        "recipient": {
+          "name": "Получатель",
+          "description": "Номер в международном формате."
+        },
+        "message": {
+          "name": "Сообщение",
+          "description": "Текст SMS."
+        },
+        "config_entry_id": {
+          "name": "Шлюз",
+          "description": "Нужно, только если настроено несколько шлюзов."
+        }
       }
     },
     "send_ussd": {
       "name": "Отправить USSD-код",
       "description": "Отправляет USSD-код и возвращает текст ответа сети. Код может стоить денег.",
       "fields": {
-        "code": { "name": "Код", "description": "Например *100#." },
-        "config_entry_id": { "name": "Шлюз", "description": "Нужно, только если настроено несколько шлюзов." }
+        "code": {
+          "name": "Код",
+          "description": "Например *100#."
+        },
+        "config_entry_id": {
+          "name": "Шлюз",
+          "description": "Нужно, только если настроено несколько шлюзов."
+        }
       }
     },
     "ussd_reply": {
       "name": "Ответ в USSD-сессии",
       "description": "Отвечает на USSD-меню, которое ждёт ответа.",
       "fields": {
-        "text": { "name": "Ответ", "description": "Например номер пункта меню." },
-        "config_entry_id": { "name": "Шлюз", "description": "Нужно, только если настроено несколько шлюзов." }
+        "text": {
+          "name": "Ответ",
+          "description": "Например номер пункта меню."
+        },
+        "config_entry_id": {
+          "name": "Шлюз",
+          "description": "Нужно, только если настроено несколько шлюзов."
+        }
       }
     },
     "ussd_cancel": {
       "name": "Закрыть USSD-сессию",
       "description": "Завершает открытую USSD-сессию.",
       "fields": {
-        "config_entry_id": { "name": "Шлюз", "description": "Нужно, только если настроено несколько шлюзов." }
+        "config_entry_id": {
+          "name": "Шлюз",
+          "description": "Нужно, только если настроено несколько шлюзов."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Баланс",
+        "description": "USSD-код, которым оператор сообщает баланс SIM, например *124*#. Оставьте пустым, чтобы отключить сущности баланса. Код может стоить денег.",
+        "data": {
+          "balance_code": "USSD-код баланса"
+        }
       }
     }
   }

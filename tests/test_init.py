@@ -94,3 +94,24 @@ async def test_service_error_is_reported(hass: HomeAssistant, api: MagicMock, en
     api.send_sms.side_effect = GatewayError("HTTP 403: Outgoing SMS are disabled")
     with pytest.raises(HomeAssistantError, match="disabled"):
         await hass.services.async_call(DOMAIN, "send_sms", {"recipient": "+48000000001", "message": "x"}, blocking=True)
+
+
+async def test_balance_button_and_sensor(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, options={"balance_code": "*124*#"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    button = "button.gsm_modem_check_balance"
+    sensor = "sensor.gsm_modem_sim_balance"
+    assert hass.states.get(sensor).state == "unknown"
+    await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    api.ussd.assert_awaited_once_with("*124*#")
+    assert hass.states.get(sensor).state == "Saldo: 10 zl"
+
+
+async def test_no_balance_entities_without_code(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    assert hass.states.get("button.gsm_modem_check_balance") is None
+    assert hass.states.get("sensor.gsm_modem_sim_balance") is None

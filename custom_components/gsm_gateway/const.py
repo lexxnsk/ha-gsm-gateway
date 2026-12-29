@@ -6,12 +6,14 @@ DOMAIN = "gsm_gateway"
 
 CONF_URL = "url"
 CONF_TOKEN = "token"
+CONF_BALANCE_CODE = "balance_code"
 
 # Bus event fired for every gateway event: gsm_gateway_incoming_sms, gsm_gateway_incoming_call, ...
 EVENT_PREFIX = f"{DOMAIN}_"
 
 SIGNAL_EVENT = f"{DOMAIN}_event_{{}}"
 SIGNAL_CONNECTED = f"{DOMAIN}_connected_{{}}"
+SIGNAL_BALANCE = f"{DOMAIN}_balance_{{}}"
 
 STORE_VERSION = 1
 

@@ -7,12 +7,13 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .api import AuthError, CannotConnect, GatewayApi, GatewayError, PermissionDenied
-from .const import CONF_TOKEN, CONF_URL, DOMAIN
+from .const import CONF_BALANCE_CODE, CONF_TOKEN, CONF_URL, DOMAIN
 
 TOKEN_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
@@ -43,6 +44,11 @@ class GsmGatewayConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ask for the gateway address and a token."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> GsmGatewayOptionsFlow:
+        return GsmGatewayOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -83,4 +89,17 @@ class GsmGatewayConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=vol.Schema({vol.Required(CONF_TOKEN): TOKEN_SELECTOR}),
             errors=errors,
+        )
+
+
+class GsmGatewayOptionsFlow(OptionsFlowWithReload):
+    """The USSD code that asks for the SIM balance (empty: no balance entities)."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data={CONF_BALANCE_CODE: user_input.get(CONF_BALANCE_CODE, "").strip()})
+        current = self.config_entry.options.get(CONF_BALANCE_CODE, "")
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({vol.Optional(CONF_BALANCE_CODE, default=current): str}),
         )
