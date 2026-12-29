@@ -1,0 +1,70 @@
+# GSM Gateway for Home Assistant
+
+Home Assistant integration for [gsm-telegram-gateway](https://github.com/lexxnsk/gsm-telegram-gateway): SMS, calls and
+USSD through a USB modem. It talks to the gateway's REST API only, so it needs no webhooks and no YAML.
+
+## What you get
+
+One device, **GSM modem**, with:
+
+| Entity | What it shows |
+|--------|---------------|
+| Signal strength, Operator, Network type, Registration | live modem and network state (refreshed every 5 minutes and on every health change) |
+| Gateway state, Modem ready, SIM ready, Roaming, SMS in storage | health of the gateway, the SIM and its message storage |
+| Event stream | on while the permanent connection to the gateway is open |
+| Incoming SMS, Incoming call (event entities) | fire for every SMS or call; attributes `sender`, `text`, `received_at` / `number`, `rejected` |
+
+The same events are also fired on the bus as `gsm_gateway_incoming_sms`, `gsm_gateway_incoming_call`,
+`gsm_gateway_delivery_report`, `gsm_gateway_send_status` and `gsm_gateway_health_changed` (data: the gateway's event plus
+`event_id`). Events are not lost while Home Assistant restarts: the position in the gateway's journal is stored.
+
+### Services
+
+| Service | Fields | Answer |
+|---------|--------|--------|
+| `gsm_gateway.send_sms` | `recipient`, `message` | `status` (`sent` / `failed`), `error`, `id` |
+| `gsm_gateway.send_ussd` | `code` | `text`, `status`, `session_open` |
+| `gsm_gateway.ussd_reply` | `text` | as above, for menus that wait for an answer |
+| `gsm_gateway.ussd_cancel` | | closes the USSD session |
+
+Numbers are passed as text, so `+48…` arrives intact. A USSD code can cost money.
+
+## Install
+
+1. HACS → three dots → **Custom repositories** → add `https://github.com/lexxnsk/ha-gsm-gateway`, type **Integration**.
+2. Download **GSM Gateway**, restart Home Assistant.
+3. **Settings → Devices & services → Add integration → GSM Gateway**: enter the gateway address
+   (for example `http://192.168.1.10:8000`) and a token.
+
+On the gateway, publish the REST API on an address Home Assistant can reach (`API_PUBLISH` in `.env`) and create a token
+with the rights `status`, `read`, `send` and `ussd`:
+
+```env
+API__TOKENS=[{"name":"home-assistant","token":"<openssl rand -hex 32>","scopes":["status","read","send","ussd"]}]
+```
+
+## Example
+
+```yaml
+automation:
+  - alias: Forward SMS to the phone
+    triggers:
+      - trigger: event
+        event_type: gsm_gateway_incoming_sms
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          title: "SMS from {{ trigger.event.data.message.sender }}"
+          message: "{{ trigger.event.data.message.text }}"
+```
+
+```yaml
+script:
+  sim_balance:
+    sequence:
+      - action: gsm_gateway.send_ussd
+        data: { code: "*100#" }
+        response_variable: answer
+      - action: persistent_notification.create
+        data: { title: SIM balance, message: "{{ answer.text }}" }
+```

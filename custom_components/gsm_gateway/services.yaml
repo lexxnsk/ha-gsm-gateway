@@ -1,0 +1,49 @@
+send_sms:
+  fields:
+    recipient:
+      required: true
+      example: "+48123456789"
+      selector:
+        text:
+    message:
+      required: true
+      example: "Hello"
+      selector:
+        text:
+          multiline: true
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: gsm_gateway
+send_ussd:
+  fields:
+    code:
+      required: true
+      example: "*100#"
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: gsm_gateway
+ussd_reply:
+  fields:
+    text:
+      required: true
+      example: "1"
+      selector:
+        text:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: gsm_gateway
+ussd_cancel:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: gsm_gateway

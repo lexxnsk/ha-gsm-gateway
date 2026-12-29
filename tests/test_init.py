@@ -1,0 +1,96 @@
+"""Setup, entities, the event stream, the stored cursor and the services."""
+
+from __future__ import annotations
+
+import asyncio
+from unittest.mock import MagicMock
+
+import pytest
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+
+from custom_components.gsm_gateway.api import GatewayError, SseEvent
+from custom_components.gsm_gateway.const import DOMAIN
+from pytest_homeassistant_custom_component.common import async_capture_events
+
+SMS = {"type": "incoming_sms", "message": {"sender": "+48000000001", "text": "hi", "received_at": "2026-12-29T10:00:00Z"}}
+
+
+async def _settle(hass: HomeAssistant) -> None:
+    for _ in range(5):
+        await hass.async_block_till_done()
+        await asyncio.sleep(0)
+
+
+async def test_entities(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    assert hass.states.get("sensor.gsm_modem_signal_strength").state == "-77"
+    assert hass.states.get("sensor.gsm_modem_operator").state == "Orange"
+    assert hass.states.get("sensor.gsm_modem_network_type").state == "EDGE"
+    assert hass.states.get("sensor.gsm_modem_gateway_state").state == "ready"
+    assert hass.states.get("sensor.gsm_modem_sms_in_storage").attributes["capacity"] == 25
+    assert hass.states.get("binary_sensor.gsm_modem_modem_ready").state == "on"
+    assert hass.states.get("binary_sensor.gsm_modem_event_stream").state == "on"
+
+
+async def test_incoming_sms_and_cursor(hass: HomeAssistant, api: MagicMock, entry, hass_storage) -> None:
+    fired = async_capture_events(hass, "gsm_gateway_incoming_sms")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    api.stream_events.assert_called_with(3)  # first start: the journal tail from event_cursor()
+    api.push(SseEvent(8, "incoming_sms", SMS))
+    await _settle(hass)
+    assert fired[0].data["message"]["text"] == "hi"
+    assert fired[0].data["event_id"] == 8
+    state = hass.states.get("event.gsm_modem_incoming_sms")
+    assert state.attributes["sender"] == "+48000000001"
+    await hass.config_entries.async_unload(entry.entry_id)
+    assert hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"] == {"cursor": 8}
+
+
+async def test_resumes_from_stored_cursor(hass: HomeAssistant, api: MagicMock, entry, hass_storage) -> None:
+    hass_storage[f"{DOMAIN}.{entry.entry_id}"] = {"version": 1, "key": f"{DOMAIN}.{entry.entry_id}", "data": {"cursor": 41}}
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    api.stream_events.assert_called_with(41)
+    api.event_cursor.assert_not_called()
+
+
+async def test_health_changed_refreshes(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    api.health.return_value = {"health": {"state": "offline", "detail": "unplugged"}, "modem": {}}
+    api.push(SseEvent(9, "health_changed", {"type": "health_changed", "health": {"state": "offline"}}))
+    await _settle(hass)
+    assert hass.states.get("sensor.gsm_modem_gateway_state").state == "offline"
+    assert hass.states.get("binary_sensor.gsm_modem_modem_ready").state == "off"
+
+
+async def test_services(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    result = await hass.services.async_call(
+        DOMAIN, "send_sms", {"recipient": "+48000000001", "message": "yo"}, blocking=True, return_response=True
+    )
+    api.send_sms.assert_awaited_once_with("+48000000001", "yo")
+    assert result == {"id": "op-1", "status": "sent", "error": None}
+    result = await hass.services.async_call(DOMAIN, "send_ussd", {"code": "*100#"}, blocking=True, return_response=True)
+    assert result["text"] == "Saldo: 10 zl"
+    await hass.services.async_call(DOMAIN, "ussd_cancel", {}, blocking=True)
+    api.ussd_cancel.assert_awaited_once()
+
+
+async def test_service_error_is_reported(hass: HomeAssistant, api: MagicMock, entry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await _settle(hass)
+    api.send_sms.side_effect = GatewayError("HTTP 403: Outgoing SMS are disabled")
+    with pytest.raises(HomeAssistantError, match="disabled"):
+        await hass.services.async_call(DOMAIN, "send_sms", {"recipient": "+48000000001", "message": "x"}, blocking=True)
