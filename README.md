@@ -16,6 +16,7 @@ One device, **GSM Gateway**, with:
 | SIM operator name, Packet data (on), SMS centre, Hardware version, Firmware details, IMEI, ICCID, Serial number | diagnostics. They are on when the gateway reports the value; IMEI, ICCID and serial number need a token with the `admin` right and stay off without it |
 | Gateway connection | on while Home Assistant holds its permanent connection to the gateway (network reachable, token accepted); incoming SMS and calls arrive over it |
 | SIM balance, Check balance (optional) | set a balance USSD code (for example `*124*#`) in the integration's **Configure** dialog; pressing the button asks the operator; the sensor shows the first amount in the answer (for example `11.00 zl`), the whole text is in its `text` attribute. Off by default, a code can cost money |
+| SMS sent today / this month / this year / in total, SMS left this month | counters of outgoing SMS in billed segments (a long text counts as several), kept by the gateway and updated after every send; the `messages` attribute has the number of messages. They need gateway 0.3 or later. The remaining count appears when you set `STATS__MONTHLY_LIMIT` on the gateway (see its README); without a limit that sensor stays off |
 | Incoming SMS, Incoming call (event entities) | fire for every SMS or call; attributes `sender`, `text`, `received_at` / `number`, `rejected` |
 
 The same events are also fired on the bus as `gsm_gateway_incoming_sms`, `gsm_gateway_incoming_call`,

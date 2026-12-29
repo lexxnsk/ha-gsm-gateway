@@ -76,6 +76,21 @@
       },
       "serial_number": {
         "name": "Serial number"
+      },
+      "sms_today": {
+        "name": "SMS sent today"
+      },
+      "sms_month": {
+        "name": "SMS sent this month"
+      },
+      "sms_year": {
+        "name": "SMS sent this year"
+      },
+      "sms_total": {
+        "name": "SMS sent in total"
+      },
+      "sms_remaining": {
+        "name": "SMS left this month"
       }
     },
     "binary_sensor": {

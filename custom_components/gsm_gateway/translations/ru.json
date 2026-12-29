@@ -76,6 +76,21 @@
       },
       "serial_number": {
         "name": "Серийный номер"
+      },
+      "sms_today": {
+        "name": "SMS отправлено сегодня"
+      },
+      "sms_month": {
+        "name": "SMS отправлено за месяц"
+      },
+      "sms_year": {
+        "name": "SMS отправлено за год"
+      },
+      "sms_total": {
+        "name": "SMS отправлено всего"
+      },
+      "sms_remaining": {
+        "name": "SMS осталось в этом месяце"
       }
     },
     "binary_sensor": {

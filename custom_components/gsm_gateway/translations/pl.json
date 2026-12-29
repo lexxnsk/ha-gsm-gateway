@@ -76,6 +76,21 @@
       },
       "serial_number": {
         "name": "Numer seryjny"
+      },
+      "sms_today": {
+        "name": "SMS wysłane dzisiaj"
+      },
+      "sms_month": {
+        "name": "SMS wysłane w tym miesiącu"
+      },
+      "sms_year": {
+        "name": "SMS wysłane w tym roku"
+      },
+      "sms_total": {
+        "name": "SMS wysłane łącznie"
+      },
+      "sms_remaining": {
+        "name": "SMS pozostało w tym miesiącu"
       }
     },
     "binary_sensor": {

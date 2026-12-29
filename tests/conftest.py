@@ -34,6 +34,16 @@ MODEM: dict[str, Any] = {
     "data_attached": True,
     "imei": "123456789012347",
 }
+STATS: dict[str, Any] = {
+    "timezone": "Europe/Warsaw",
+    "today": {"messages": 1, "parts": 4},
+    "month": {"messages": 3, "parts": 9},
+    "year": {"messages": 10, "parts": 25},
+    "total": {"messages": 10, "parts": 25},
+    "month_started_on": "2026-12-01",
+    "monthly_limit": 100,
+    "remaining": 91,
+}
 HEALTH: dict[str, Any] = {"health": {"state": "ready", "detail": None}, "modem": {}}
 
 
@@ -50,6 +60,7 @@ def api() -> Generator[MagicMock]:
     fake.base_url = URL
     fake.health = AsyncMock(return_value=HEALTH)
     fake.modem = AsyncMock(return_value=MODEM)
+    fake.stats = AsyncMock(return_value=STATS)
     fake.event_cursor = AsyncMock(return_value=3)
     fake.send_sms = AsyncMock(return_value={"id": "op-1", "status": "sent", "error": None})
     fake.ussd = AsyncMock(return_value={"text": "Saldo: 10 zl", "status": 0, "session_open": False})

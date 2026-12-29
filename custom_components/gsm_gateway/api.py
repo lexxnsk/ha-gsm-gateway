@@ -92,6 +92,10 @@ class GatewayApi:
         """Gateway lifecycle and last modem status (`status` right)."""
         return await self._request("GET", "/v1/health")
 
+    async def stats(self) -> dict[str, Any]:
+        """Counters of sent SMS: today, this billing month, this year, in total (`status` right; gateway 0.3 and later)."""
+        return await self._request("GET", "/v1/stats")
+
     async def modem(self) -> dict[str, Any]:
         """Modem, SIM, network and signal (`status` right)."""
         return await self._request("GET", "/v1/modem")

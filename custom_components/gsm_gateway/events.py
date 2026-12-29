@@ -94,5 +94,7 @@ class EventListener:
         payload = {**data, "event_id": event_id}
         self._hass.bus.async_fire(f"{EVENT_PREFIX}{event_type}", payload)
         async_dispatcher_send(self._hass, SIGNAL_EVENT.format(self._entry.entry_id), event_type, data)
-        if event_type == "health_changed":
+        if event_type == "health_changed" or (
+            event_type == "send_status" and data.get("operation", {}).get("status") in ("sent", "failed")
+        ):
             self._hass.async_create_task(self._coordinator.async_request_refresh())

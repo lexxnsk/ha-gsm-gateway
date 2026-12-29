@@ -36,7 +36,45 @@ class GsmSensorDescription(SensorEntityDescription):
     attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
+def _usage(period: str, field: str = "parts") -> Callable[[dict[str, Any]], Any]:
+    def read(data: dict[str, Any]) -> Any:  # noqa: ANN401
+        return ((data.get("stats") or {}).get(period) or {}).get(field)
+
+    return read
+
+
+def _usage_attrs(period: str) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    def read(data: dict[str, Any]) -> dict[str, Any]:
+        stats = data.get("stats") or {}
+        return {"messages": (stats.get(period) or {}).get("messages"), "timezone": stats.get("timezone")}
+
+    return read
+
+
 SENSORS: tuple[GsmSensorDescription, ...] = (
+    *(
+        GsmSensorDescription(
+            key=f"sms_{period}",
+            entity_registry_enabled_default=False,  # on when the gateway reports a value (see the property below)
+            native_unit_of_measurement="SMS",
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            suggested_display_precision=0,
+            value_fn=_usage(period),
+            attrs_fn=_usage_attrs(period),
+        )
+        for period in ("today", "month", "year", "total")
+    ),
+    GsmSensorDescription(
+        key="sms_remaining",
+        entity_registry_enabled_default=False,
+        native_unit_of_measurement="SMS",
+        suggested_display_precision=0,
+        value_fn=lambda d: (d.get("stats") or {}).get("remaining"),
+        attrs_fn=lambda d: {
+            "monthly_limit": (d.get("stats") or {}).get("monthly_limit"),
+            "month_started_on": (d.get("stats") or {}).get("month_started_on"),
+        },
+    ),
     GsmSensorDescription(
         key="signal",
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
