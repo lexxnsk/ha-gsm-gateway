@@ -51,7 +51,7 @@ async def test_device_info(hass: HomeAssistant, api: MagicMock, entry) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await _settle(hass)
     [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    assert (device.manufacturer, device.model, device.model_id) == ("Huawei", "E171", "E171")
+    assert (device.manufacturer, device.model, device.model_id) == ("Huawei", "E171", None)
     assert (device.hw_version, device.sw_version, device.serial_number) == ("CH2E303SM", "21.157.00.01.143", "SN0000000001")
 
 

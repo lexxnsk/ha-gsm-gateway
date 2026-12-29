@@ -31,7 +31,6 @@ class GsmEntity(CoordinatorEntity[GsmCoordinator]):
             name="GSM Gateway",
             manufacturer=manufacturer.title() if manufacturer else None,
             model=modem.get("model"),
-            model_id=modem.get("model"),
             hw_version=modem.get("hardware_version"),
             sw_version=modem.get("firmware"),
             serial_number=modem.get("serial_number"),  # only an admin token gets it
