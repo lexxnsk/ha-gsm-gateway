@@ -2,10 +2,12 @@
 
 # GSM Gateway for Home Assistant
 
+**English** | [Русский](README.ru.md) | [Polski](README.pl.md)
+
 Home Assistant integration for [gsm-telegram-gateway](https://github.com/lexxnsk/gsm-telegram-gateway): SMS, calls and
 USSD through a USB modem. It talks to the gateway's REST API only, so it needs no webhooks and no YAML.
 
-Languages: English, Russian, Polish.
+The integration's interface is in English, Russian and Polish.
 
 ## What you get
 
