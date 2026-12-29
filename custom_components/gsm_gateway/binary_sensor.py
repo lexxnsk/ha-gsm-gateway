@@ -40,6 +40,11 @@ BINARY_SENSORS: tuple[GsmBinaryDescription, ...] = (
         value_fn=lambda d: d["modem"].get("sim_ready"),
     ),
     GsmBinaryDescription(
+        key="data_attached",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d["modem"].get("data_attached"),
+    ),
+    GsmBinaryDescription(
         key="roaming",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d["modem"].get("roaming"),

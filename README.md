@@ -11,6 +11,7 @@ One device, **GSM modem**, with:
 |--------|---------------|
 | Signal strength, Operator, Network type, Registration | live modem and network state (refreshed every 5 minutes and on every health change) |
 | Gateway state, Modem ready, SIM ready, Roaming, SMS in storage | health of the gateway, the SIM and its message storage |
+| SIM operator name, Packet data (on), SMS centre, Hardware version, Firmware details, IMEI, ICCID, Serial number | diagnostics. The last six are off until you enable them; IMEI, ICCID and serial number need a token with the `admin` right |
 | Event stream | on while the permanent connection to the gateway is open |
 | SIM balance, Check balance (optional) | set a balance USSD code (for example `*124*#`) in the integration's **Configure** dialog; pressing the button asks the operator, the answer shows in the sensor. Off by default, a code can cost money |
 | Incoming SMS, Incoming call (event entities) | fire for every SMS or call; attributes `sender`, `text`, `received_at` / `number`, `rejected` |

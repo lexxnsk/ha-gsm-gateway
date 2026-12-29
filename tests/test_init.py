@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.gsm_gateway.api import GatewayError, SseEvent
@@ -34,6 +35,11 @@ async def test_entities(hass: HomeAssistant, api: MagicMock, entry) -> None:
     assert hass.states.get("sensor.gsm_modem_sms_in_storage").attributes["capacity"] == 25
     assert hass.states.get("binary_sensor.gsm_modem_modem_ready").state == "on"
     assert hass.states.get("binary_sensor.gsm_modem_event_stream").state == "on"
+    assert hass.states.get("sensor.gsm_modem_sim_operator_name").state == "Orange"
+    assert hass.states.get("binary_sensor.gsm_modem_packet_data").state == "on"
+    # IMEI, ICCID and serial are created disabled: nothing exposes them until the user enables them
+    assert hass.states.get("sensor.gsm_modem_imei") is None
+    assert er.async_get(hass).async_get("sensor.gsm_modem_imei").disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
 async def test_incoming_sms_and_cursor(hass: HomeAssistant, api: MagicMock, entry, hass_storage) -> None:

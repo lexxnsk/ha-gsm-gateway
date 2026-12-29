@@ -52,6 +52,48 @@ SENSORS: tuple[GsmSensorDescription, ...] = (
         value_fn=lambda d: d["modem"].get("registration"),
     ),
     GsmSensorDescription(
+        key="spn",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d["modem"].get("spn"),
+    ),
+    GsmSensorDescription(
+        key="smsc",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d["modem"].get("smsc"),
+    ),
+    GsmSensorDescription(
+        key="hardware_version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d["modem"].get("hardware_version"),
+    ),
+    GsmSensorDescription(
+        key="firmware_detail",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d["modem"].get("firmware_detail"),
+    ),
+    # IMEI, ICCID and serial number: only an admin token gets them from the gateway; off until you enable them.
+    GsmSensorDescription(
+        key="imei",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d["modem"].get("imei"),
+    ),
+    GsmSensorDescription(
+        key="iccid",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d["modem"].get("iccid"),
+    ),
+    GsmSensorDescription(
+        key="serial_number",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d["modem"].get("serial_number"),
+    ),
+    GsmSensorDescription(
         key="gateway_state",
         device_class=SensorDeviceClass.ENUM,
         options=HEALTH_STATES,

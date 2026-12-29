@@ -55,6 +55,27 @@
       },
       "balance": {
         "name": "Баланс SIM"
+      },
+      "spn": {
+        "name": "Имя оператора на SIM"
+      },
+      "smsc": {
+        "name": "SMS-центр"
+      },
+      "hardware_version": {
+        "name": "Версия железа"
+      },
+      "firmware_detail": {
+        "name": "Детали прошивки"
+      },
+      "imei": {
+        "name": "IMEI"
+      },
+      "iccid": {
+        "name": "ICCID"
+      },
+      "serial_number": {
+        "name": "Серийный номер"
       }
     },
     "binary_sensor": {
@@ -69,6 +90,9 @@
       },
       "event_stream": {
         "name": "Поток событий"
+      },
+      "data_attached": {
+        "name": "Пакетные данные"
       }
     },
     "event": {

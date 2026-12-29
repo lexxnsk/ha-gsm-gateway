@@ -28,6 +28,9 @@ MODEM: dict[str, Any] = {
     "sms_used": 3,
     "sms_capacity": 25,
     "sms_storage": "SM",
+    "spn": "Orange",
+    "data_attached": True,
+    "imei": "123456789012347",
 }
 HEALTH: dict[str, Any] = {"health": {"state": "ready", "detail": None}, "modem": {}}
 

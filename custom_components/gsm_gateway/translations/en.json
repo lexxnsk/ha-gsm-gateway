@@ -55,6 +55,27 @@
       },
       "balance": {
         "name": "SIM balance"
+      },
+      "spn": {
+        "name": "SIM operator name"
+      },
+      "smsc": {
+        "name": "SMS centre"
+      },
+      "hardware_version": {
+        "name": "Hardware version"
+      },
+      "firmware_detail": {
+        "name": "Firmware details"
+      },
+      "imei": {
+        "name": "IMEI"
+      },
+      "iccid": {
+        "name": "ICCID"
+      },
+      "serial_number": {
+        "name": "Serial number"
       }
     },
     "binary_sensor": {
@@ -69,6 +90,9 @@
       },
       "event_stream": {
         "name": "Event stream"
+      },
+      "data_attached": {
+        "name": "Packet data"
       }
     },
     "event": {
