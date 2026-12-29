@@ -1,3 +1,5 @@
+> ☕ The modem runs on USB power, I run on coffee. If this saved you a trip to the SIM card drawer, [buy me a coffee](https://buymeacoffee.com/lexxnsk).
+
 # GSM Gateway for Home Assistant
 
 Home Assistant integration for [gsm-telegram-gateway](https://github.com/lexxnsk/gsm-telegram-gateway): SMS, calls and
