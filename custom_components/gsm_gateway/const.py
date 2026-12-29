@@ -7,6 +7,9 @@ DOMAIN = "gsm_gateway"
 CONF_URL = "url"
 CONF_TOKEN = "token"
 CONF_BALANCE_CODE = "balance_code"
+CONF_NAME = "name"
+CONF_NUMBER = "number"
+SUBENTRY_RECIPIENT = "recipient"
 
 # Bus event fired for every gateway event: gsm_gateway_incoming_sms, gsm_gateway_incoming_call, ...
 EVENT_PREFIX = f"{DOMAIN}_"

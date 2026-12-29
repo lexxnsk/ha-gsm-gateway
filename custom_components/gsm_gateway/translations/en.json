@@ -195,5 +195,45 @@
         }
       }
     }
+  },
+  "config_subentries": {
+    "recipient": {
+      "entry_type": "SMS recipient",
+      "initiate_flow": {
+        "user": "Add recipient",
+        "reconfigure": "Edit recipient"
+      },
+      "step": {
+        "user": {
+          "title": "New SMS recipient",
+          "description": "Each recipient becomes a notify entity named SMS: <name>; notify.send_message to it sends an SMS to this number.",
+          "data": {
+            "name": "Name",
+            "number": "Phone number"
+          },
+          "data_description": {
+            "number": "International form, for example +48123456789."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit SMS recipient",
+          "description": "Each recipient becomes a notify entity named SMS: <name>; notify.send_message to it sends an SMS to this number.",
+          "data": {
+            "name": "Name",
+            "number": "Phone number"
+          },
+          "data_description": {
+            "number": "International form, for example +48123456789."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Enter a name and a phone number in international form, for example +48123456789",
+        "already_configured": "This number is already a recipient"
+      },
+      "abort": {
+        "reconfigure_successful": "The recipient was saved"
+      }
+    }
   }
 }

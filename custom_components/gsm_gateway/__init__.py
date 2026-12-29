@@ -16,7 +16,7 @@ from .coordinator import GsmCoordinator
 from .events import EventListener
 from .services import async_setup_services
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.EVENT]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.EVENT, Platform.NOTIFY]
 
 
 @dataclass
@@ -46,6 +46,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GsmConfigEntry) -> bool:
     listener = EventListener(hass, entry, api, coordinator)
     entry.runtime_data = GsmData(api, coordinator, listener)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_reload_on_change))
     listener.start()
     return True
 
@@ -54,3 +55,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: GsmConfigEntry) -> bool
     """Stop following events and remove the entities."""
     await entry.runtime_data.listener.stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def _reload_on_change(hass: HomeAssistant, entry: GsmConfigEntry) -> None:
+    """Recipients are subentries: adding, editing or removing one reloads the entry."""
+    await hass.config_entries.async_reload(entry.entry_id)

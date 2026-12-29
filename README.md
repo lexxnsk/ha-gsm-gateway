@@ -22,6 +22,24 @@ The same events are also fired on the bus as `gsm_gateway_incoming_sms`, `gsm_ga
 `gsm_gateway_delivery_report`, `gsm_gateway_send_status` and `gsm_gateway_health_changed` (data: the gateway's event plus
 `event_id`). Events are not lost while Home Assistant restarts: the position in the gateway's journal is stored.
 
+### SMS as a notification channel
+
+On the integration's page press **Add SMS recipient** (name and phone number in international form). Each recipient
+becomes a notify entity named **SMS: <name>** (for example `notify.sms_me`), next to your phone apps in every
+"notify" picker:
+
+```yaml
+action: notify.send_message
+target:
+  entity_id: notify.sms_me
+data:
+  title: House        # optional, put in front of the text
+  message: Alarm in the hall
+```
+
+The modem sends one SMS at a time, and every SMS costs what your tariff says. For arbitrary numbers use the
+`gsm_gateway.send_sms` service below.
+
 ### Services
 
 | Service | Fields | Answer |

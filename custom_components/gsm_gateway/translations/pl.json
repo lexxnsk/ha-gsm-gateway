@@ -195,5 +195,45 @@
         }
       }
     }
+  },
+  "config_subentries": {
+    "recipient": {
+      "entry_type": "Odbiorca SMS",
+      "initiate_flow": {
+        "user": "Dodaj odbiorcę",
+        "reconfigure": "Edytuj odbiorcę"
+      },
+      "step": {
+        "user": {
+          "title": "Nowy odbiorca SMS",
+          "description": "Każdy odbiorca staje się encją powiadomień „SMS: <nazwa>”; notify.send_message wysyła SMS na ten numer.",
+          "data": {
+            "name": "Nazwa",
+            "number": "Numer telefonu"
+          },
+          "data_description": {
+            "number": "Format międzynarodowy, na przykład +48123456789."
+          }
+        },
+        "reconfigure": {
+          "title": "Edycja odbiorcy SMS",
+          "description": "Każdy odbiorca staje się encją powiadomień „SMS: <nazwa>”; notify.send_message wysyła SMS na ten numer.",
+          "data": {
+            "name": "Nazwa",
+            "number": "Numer telefonu"
+          },
+          "data_description": {
+            "number": "Format międzynarodowy, na przykład +48123456789."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Podaj nazwę i numer telefonu w formacie międzynarodowym, na przykład +48123456789",
+        "already_configured": "Ten numer jest już odbiorcą"
+      },
+      "abort": {
+        "reconfigure_successful": "Odbiorca został zapisany"
+      }
+    }
   }
 }
