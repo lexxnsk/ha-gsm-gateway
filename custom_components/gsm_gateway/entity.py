@@ -31,6 +31,7 @@ class GsmEntity(CoordinatorEntity[GsmCoordinator]):
             name="GSM Gateway",
             manufacturer=manufacturer.title() if manufacturer else None,
             model=modem.get("model"),
+            model_id=None,  # clears the value that 0.1 to 0.2.0 stored; Home Assistant keeps an omitted field
             hw_version=modem.get("hardware_version"),
             sw_version=modem.get("firmware"),
             serial_number=modem.get("serial_number"),  # only an admin token gets it
