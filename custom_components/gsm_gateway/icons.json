@@ -1,0 +1,130 @@
+{
+  "entity": {
+    "sensor": {
+      "operator": {
+        "default": "mdi:radio-tower"
+      },
+      "network_mode": {
+        "default": "mdi:signal-cellular-3",
+        "state": {
+          "GSM": "mdi:signal-2g",
+          "GPRS": "mdi:signal-2g",
+          "EDGE": "mdi:signal-2g",
+          "WCDMA": "mdi:signal-3g",
+          "HSDPA": "mdi:signal-3g",
+          "HSUPA": "mdi:signal-3g",
+          "HSPA": "mdi:signal-3g",
+          "HSPA+": "mdi:signal-3g",
+          "LTE": "mdi:signal-4g"
+        }
+      },
+      "registration": {
+        "default": "mdi:help-network-outline",
+        "state": {
+          "home": "mdi:check-network",
+          "roaming": "mdi:airplane",
+          "searching": "mdi:magnify",
+          "denied": "mdi:network-off",
+          "not_registered": "mdi:network-off-outline"
+        }
+      },
+      "gateway_state": {
+        "default": "mdi:server-network",
+        "state": {
+          "ready": "mdi:server-network",
+          "starting": "mdi:timer-sand",
+          "offline": "mdi:server-network-off",
+          "recovering": "mdi:restart-alert",
+          "manual_intervention_required": "mdi:alert-circle-outline"
+        }
+      },
+      "sms_stored": {
+        "default": "mdi:inbox-multiple-outline"
+      },
+      "balance": {
+        "default": "mdi:cash"
+      },
+      "spn": {
+        "default": "mdi:sim"
+      },
+      "smsc": {
+        "default": "mdi:server-network"
+      },
+      "hardware_version": {
+        "default": "mdi:chip"
+      },
+      "firmware_detail": {
+        "default": "mdi:application-cog-outline"
+      },
+      "imei": {
+        "default": "mdi:barcode"
+      },
+      "iccid": {
+        "default": "mdi:card-account-details-outline"
+      },
+      "serial_number": {
+        "default": "mdi:barcode-scan"
+      },
+      "sms_today": {
+        "default": "mdi:message-text"
+      },
+      "sms_month": {
+        "default": "mdi:calendar-month"
+      },
+      "sms_year": {
+        "default": "mdi:calendar"
+      },
+      "sms_total": {
+        "default": "mdi:sigma"
+      },
+      "sms_remaining": {
+        "default": "mdi:counter"
+      }
+    },
+    "binary_sensor": {
+      "modem_ready": {
+        "default": "mdi:cellphone-check",
+        "state": {
+          "off": "mdi:cellphone-off"
+        }
+      },
+      "sim_ready": {
+        "default": "mdi:sim",
+        "state": {
+          "off": "mdi:sim-off"
+        }
+      },
+      "roaming": {
+        "default": "mdi:airplane",
+        "state": {
+          "off": "mdi:home-outline"
+        }
+      },
+      "data_attached": {
+        "default": "mdi:swap-vertical",
+        "state": {
+          "off": "mdi:close-network-outline"
+        }
+      },
+      "event_stream": {
+        "default": "mdi:lan-connect",
+        "state": {
+          "off": "mdi:lan-disconnect"
+        }
+      }
+    },
+    "event": {
+      "incoming_sms": {
+        "default": "mdi:message-arrow-left-outline"
+      },
+      "incoming_call": {
+        "default": "mdi:phone-incoming"
+      }
+    },
+    "button": {
+      "check_balance": {
+        "default": "mdi:cash-sync"
+      }
+    }
+  }
+}
