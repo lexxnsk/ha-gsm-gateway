@@ -5,18 +5,7 @@
         "default": "mdi:radio-tower"
       },
       "network_mode": {
-        "default": "mdi:signal-cellular-3",
-        "state": {
-          "GSM": "mdi:signal-2g",
-          "GPRS": "mdi:signal-2g",
-          "EDGE": "mdi:signal-2g",
-          "WCDMA": "mdi:signal-3g",
-          "HSDPA": "mdi:signal-3g",
-          "HSUPA": "mdi:signal-3g",
-          "HSPA": "mdi:signal-3g",
-          "HSPA+": "mdi:signal-3g",
-          "LTE": "mdi:signal-4g"
-        }
+        "default": "mdi:signal-cellular-3"
       },
       "registration": {
         "default": "mdi:help-network-outline",

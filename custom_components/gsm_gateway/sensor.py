@@ -34,6 +34,25 @@ class GsmSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict[str, Any]], Any]
     attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    icon_fn: Callable[[Any], str] | None = None
+
+
+# The radio mode comes in capitals ("EDGE", "HSPA+"), which icons.json cannot key on, so the icon is picked in code.
+_MODE_ICONS = {
+    "GSM": "mdi:signal-2g",
+    "GPRS": "mdi:signal-2g",
+    "EDGE": "mdi:signal-2g",
+    "WCDMA": "mdi:signal-3g",
+    "HSDPA": "mdi:signal-3g",
+    "HSUPA": "mdi:signal-3g",
+    "HSPA": "mdi:signal-3g",
+    "HSPA+": "mdi:signal-3g",
+    "LTE": "mdi:signal-4g",
+}
+
+
+def _mode_icon(value: Any) -> str:  # noqa: ANN401
+    return _MODE_ICONS.get(str(value).upper(), "mdi:signal-cellular-3")
 
 
 def _usage(period: str, field: str = "parts") -> Callable[[dict[str, Any]], Any]:
@@ -86,6 +105,7 @@ SENSORS: tuple[GsmSensorDescription, ...] = (
     GsmSensorDescription(key="operator", value_fn=lambda d: d["modem"].get("operator")),
     GsmSensorDescription(
         key="network_mode",
+        icon_fn=_mode_icon,
         value_fn=lambda d: d["modem"].get("network_mode") or d["modem"].get("network_technology"),
     ),
     GsmSensorDescription(
@@ -185,6 +205,11 @@ class GsmSensor(GsmEntity, SensorEntity):
         if self.entity_description.options and value not in self.entity_description.options:
             return None
         return value
+
+    @property
+    def icon(self) -> str | None:
+        fn = self.entity_description.icon_fn
+        return fn(self.native_value) if fn else super().icon
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
