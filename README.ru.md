@@ -1,4 +1,4 @@
-> ☕ Модем питается от USB, а я от кофе. Если проект избавил вас от возни с SIM-картами, [угостите меня кофе](https://buymeacoffee.com/lexxnsk).
+> ☕ Модем питается от USB, а я от кофе. Если проект избавил вас от возни с SIM-картами, [угостите меня кофе](https://buymeacoffee.com/lexxnsk), или [через Revolut](https://revolut.me/lexxnsk).
 
 # GSM Gateway для Home Assistant
 

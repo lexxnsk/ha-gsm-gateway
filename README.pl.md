@@ -1,4 +1,4 @@
-> ☕ Modem zasilany jest z USB, a ja z kawy. Jeśli ten projekt oszczędził Ci grzebania w kartach SIM, [postaw mi kawę](https://buymeacoffee.com/lexxnsk).
+> ☕ Modem zasilany jest z USB, a ja z kawy. Jeśli ten projekt oszczędził Ci grzebania w kartach SIM, [postaw mi kawę](https://buymeacoffee.com/lexxnsk), albo [przez Revolut](https://revolut.me/lexxnsk).
 
 # GSM Gateway dla Home Assistant
 

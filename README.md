@@ -1,4 +1,4 @@
-> ☕ The modem runs on USB power, I run on coffee. If this saved you a trip to the SIM card drawer, [buy me a coffee](https://buymeacoffee.com/lexxnsk).
+> ☕ The modem runs on USB power, I run on coffee. If this saved you a trip to the SIM card drawer, [buy me a coffee](https://buymeacoffee.com/lexxnsk), or [via Revolut](https://revolut.me/lexxnsk).
 
 # GSM Gateway for Home Assistant
 
